@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}Exam Detail — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .view-container { animation: fadeUp 0.5s ease; }
+    .detail-card {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .question-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.25rem;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+    .question-card:hover { background: rgba(255, 255, 255, 0.05); border-color: rgba(255, 255, 255, 0.1); }
+    
+    .option-box {
+        padding: 1rem;
+        border-radius: 0.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        margin-top: 0.5rem;
+        font-size: 0.95rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    
+    .option-correct { background: rgba(16, 185, 129, 0.15) !important; border-color: #10b981 !important; color: #10b981 !important; font-weight: 700; }
+    .option-wrong { background: rgba(239, 68, 68, 0.15) !important; border-color: #ef4444 !important; color: #ef4444 !important; font-weight: 700; }
+    .option-selected { border-style: dashed; border-width: 2px; }
+    
+    .score-badge {
+        padding: 0.75rem 1.5rem;
+        border-radius: 2rem;
+        font-weight: 800;
+        font-size: 1.1rem;
+        background: var(--primary);
+        color: white;
+        box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+    }
+    .text-dim { color: rgba(255, 255, 255, 0.5); }
+    .text-bright { color: white; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="view-container">
+    <div style="margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h1 style="font-size: 2.25rem; font-weight: 800; color: white; margin-bottom: 0.5rem;">Exam Review 📖</h1>
+            <p style="color: var(--text-muted);">{{ result.exam.title }}</p>
+        </div>
+        <div class="score-badge">
+            Score: {{ result.marks|floatformat:1 }}%
+        </div>
+    </div>
+
+    <div class="detail-card">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 1rem;">
+            <div>
+                <p class="text-dim" style="margin-bottom: 0.25rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">Student</p>
+                <p class="text-bright" style="font-weight: 700; font-size: 1.1rem;">{{ result.student.fullname }}</p>
+            </div>
+            <div>
+                <p class="text-dim" style="margin-bottom: 0.25rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em;">Attempted On</p>
+                <p class="text-bright" style="font-weight: 700; font-size: 1.1rem;">{{ result.submitted_at|date:"M d, Y" }} at {{ result.submitted_at|date:"h:i A" }}</p>
+            </div>
+        </div>
+    </div>
+
+    {% for answer in answers %}
+    <div class="question-card">
+        <h4 style="color: white; font-weight: 700; margin-bottom: 1.25rem; line-height: 1.4;">
+            <span style="color: var(--primary-light); margin-right: 0.5rem;">Q{{ forloop.counter }}.</span> 
+            {{ answer.question.question_text }}
+        </h4>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <!-- Option 1 -->
+            <div class="option-box 
+                {% if answer.selected_option == 1 %}
+                    {% if answer.is_correct %}option-correct option-selected{% else %}option-wrong option-selected{% endif %}
+                {% elif answer.question.correct_option == 1 %}
+                    option-correct
+                {% endif %}">
+                <span>1. {{ answer.question.option1 }}</span>
+                {% if answer.selected_option == 1 %}<small style="font-weight: 800; opacity: 0.8;">YOUR PICK</small>{% endif %}
+            </div>
+
+            <!-- Option 2 -->
+            <div class="option-box 
+                {% if answer.selected_option == 2 %}
+                    {% if answer.is_correct %}option-correct option-selected{% else %}option-wrong option-selected{% endif %}
+                {% elif answer.question.correct_option == 2 %}
+                    option-correct
+                {% endif %}">
+                <span>2. {{ answer.question.option2 }}</span>
+                {% if answer.selected_option == 2 %}<small style="font-weight: 800; opacity: 0.8;">YOUR PICK</small>{% endif %}
+            </div>
+
+            <!-- Option 3 -->
+            <div class="option-box 
+                {% if answer.selected_option == 3 %}
+                    {% if answer.is_correct %}option-correct option-selected{% else %}option-wrong option-selected{% endif %}
+                {% elif answer.question.correct_option == 3 %}
+                    option-correct
+                {% endif %}">
+                <span>3. {{ answer.question.option3 }}</span>
+                {% if answer.selected_option == 3 %}<small style="font-weight: 800; opacity: 0.8;">YOUR PICK</small>{% endif %}
+            </div>
+
+            <!-- Option 4 -->
+            <div class="option-box 
+                {% if answer.selected_option == 4 %}
+                    {% if answer.is_correct %}option-correct option-selected{% else %}option-wrong option-selected{% endif %}
+                {% elif answer.question.correct_option == 4 %}
+                    option-correct
+                {% endif %}">
+                <span>4. {{ answer.question.option4 }}</span>
+                {% if answer.selected_option == 4 %}<small style="font-weight: 800; opacity: 0.8;">YOUR PICK</small>{% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div style="margin-top: 3rem; text-align: center;">
+        {% if is_teacher %}
+        <a href="{% url 'teacher_view_exam_results' result.exam.id %}" class="btn-primary" style="padding: 1rem 2rem; border-radius: 1rem; text-decoration: none; font-weight: 700;">
+            <i class="fas fa-arrow-left"></i> Back to All Results
+        </a>
+        {% else %}
+        <a href="{% url 'student_list_exams' %}" class="btn-primary" style="padding: 1rem 2rem; border-radius: 1rem; text-decoration: none; font-weight: 700;">
+            <i class="fas fa-arrow-left"></i> Back to My Exams
+        </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Submit Assignment — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .glass-card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 1.25rem; padding: 2rem; max-width: 580px; margin: 0 auto; animation: fadeUp 0.4s ease; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 600; }
+    .form-control { width: 100%; padding: 0.7rem 0.9rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 0.625rem; color: var(--text-main); font-size: 0.9rem; }
+    .form-control:focus { outline: none; border-color: var(--primary-light); background: rgba(124,58,237,0.08); }
+    .info-row { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--glass-border); font-size: 0.875rem; }
+    .info-row:last-child { border-bottom: none; }
+    .info-row span:first-child { color: var(--text-muted); }
+    .badge-graded { background: rgba(16,185,129,0.18); color: #6ee7b7; padding: 0.25rem 0.65rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; }
+    .badge-pending { background: rgba(245,158,11,0.18); color: #fcd34d; padding: 0.25rem 0.65rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: 2rem; text-align: center;">
+    <h1>📤 {{ assignment.title }}</h1>
+    <p style="color: var(--text-muted); margin-top: 0.3rem;">By {{ assignment.teacher.fullname }} {% if assignment.due_date %} · Due {{ assignment.due_date|date:"M d, Y" }}{% endif %}</p>
+</div>
+
+<div class="glass-card">
+    {% if assignment.description %}
+    <div style="background: rgba(255,255,255,0.04); border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 1.5rem; color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;">
+        {{ assignment.description }}
+    </div>
+    {% endif %}
+    {% if assignment.file %}
+    <div style="margin-bottom: 1.5rem;">
+        <a href="{{ assignment.file.url }}" target="_blank" style="color: var(--primary-light); font-size: 0.9rem;"><i class="fas fa-paperclip"></i> Download Attachment</a>
+    </div>
+    {% endif %}
+
+    {% if existing %}
+        <div style="background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); border-radius: 0.875rem; padding: 1.25rem; text-align: center; margin-bottom: 1.5rem;">
+            <i class="fas fa-check-circle" style="color: #10b981; font-size:1.5rem; margin-bottom:0.5rem; display:block;"></i>
+            <strong>Submitted</strong> on {{ existing.submitted_at|date:"M d, Y h:i A" }}
+        </div>
+        <div class="info-row"><span>Status</span><span class="badge-{% if existing.status == 'Graded' %}graded{% else %}pending{% endif %}">{{ existing.status }}</span></div>
+        {% if existing.marks %}<div class="info-row"><span>Marks</span><span><strong>{{ existing.marks }}</strong></span></div>{% endif %}
+        {% if existing.feedback %}<div class="info-row"><span>Feedback</span><span style="max-width:60%; text-align:right; color:var(--text-muted);">{{ existing.feedback }}</span></div>{% endif %}
+        <div style="margin-top: 1.5rem; text-align: center;">
+            <a href="{% url 'student_list_published_assignments' %}" class="btn btn-primary">← Back to Assignments</a>
+        </div>
+    {% else %}
+        {% if messages %}
+            {% for msg in messages %}
+            <div style="background:rgba(239,68,68,0.15); border:1px solid #ef4444; border-radius:0.625rem; padding:0.8rem 1rem; margin-bottom:1rem; font-size:0.85rem; color:#fca5a5;">{{ msg }}</div>
+            {% endfor %}
+        {% endif %}
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Upload Your Work *</label>
+                <input type="file" name="file" class="form-control" style="padding: 0.5rem;" required>
+            </div>
+            <div style="display: flex; gap: 1rem; margin-top: 1.25rem;">
+                <a href="{% url 'student_list_published_assignments' %}" class="btn" style="flex:1; text-align:center; background:rgba(255,255,255,0.05); border:1px solid var(--glass-border); padding:0.8rem; border-radius:0.625rem;">← Back</a>
+                <button type="submit" class="btn btn-primary" style="flex:2;">Submit Assignment</button>
+            </div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

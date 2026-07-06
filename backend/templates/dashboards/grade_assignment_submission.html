@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Grade Submission — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .glass-card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 1.25rem; padding: 2rem; max-width: 600px; margin: 0 auto; animation: fadeUp 0.4s ease; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label { display: block; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.4rem; font-weight: 600; }
+    .form-control { width: 100%; padding: 0.7rem 0.9rem; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 0.625rem; color: var(--text-main); font-size: 0.9rem; transition: border-color 0.2s; }
+    .form-control:focus { outline: none; border-color: var(--primary-light); background: rgba(124,58,237,0.08); }
+    textarea.form-control { resize: vertical; min-height: 80px; }
+    .info-row { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid var(--glass-border); font-size: 0.875rem; }
+    .info-row:last-child { border-bottom: none; }
+    .info-row span:first-child { color: var(--text-muted); }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: 2rem; text-align: center;">
+    <h1>✏️ Grade Submission</h1>
+    <p style="color: var(--text-muted);">Assignment: <strong>{{ submission.assignment.title }}</strong></p>
+</div>
+
+<div class="glass-card">
+    <div class="info-row"><span>Student</span><span><strong>{{ submission.student.fullname }}</strong></span></div>
+    <div class="info-row"><span>Email</span><span style="color:var(--text-muted);">{{ submission.student.email }}</span></div>
+    <div class="info-row"><span>Submitted</span><span>{{ submission.submitted_at|date:"M d, Y h:i A" }}</span></div>
+    <div class="info-row">
+        <span>File</span>
+        <a href="{{ submission.file.url }}" target="_blank" style="color:var(--primary-light);"><i class="fas fa-download"></i> Download</a>
+    </div>
+
+    <form method="POST" style="margin-top: 1.5rem;">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Marks (optional)</label>
+            <input type="number" name="marks" class="form-control" step="0.01" min="0" max="100" value="{{ submission.marks|default:'' }}" placeholder="e.g. 85">
+        </div>
+        <div class="form-group">
+            <label>Feedback (optional)</label>
+            <textarea name="feedback" class="form-control" placeholder="Write feedback for the student…">{{ submission.feedback|default:"" }}</textarea>
+        </div>
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <a href="{% url 'teacher_view_assignment_submissions' submission.assignment.id %}" class="btn" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); padding: 0.8rem; border-radius: 0.625rem;">← Back</a>
+            <button type="submit" class="btn btn-primary" style="flex: 2;">Save Grade</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

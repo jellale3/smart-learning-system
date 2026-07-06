@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% block title %}Assign Homework — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .view-container { animation: fadeUp 0.5s ease; }
+
+    .glass-card {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        padding: 2rem;
+    }
+
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label {
+        display: block;
+        color: rgba(255,255,255,0.55);
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.5rem;
+    }
+    .form-control {
+        width: 100%;
+        background: rgba(255,255,255,0.06) !important;
+        border: 1px solid var(--glass-border) !important;
+        color: white !important;
+        border-radius: 0.75rem !important;
+        padding: 0.75rem 1rem !important;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+    }
+    .form-control::placeholder { color: rgba(255,255,255,0.25) !important; }
+    .form-control:focus {
+        background: rgba(255,255,255,0.09) !important;
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 3px rgba(124,58,237,0.2) !important;
+        outline: none;
+    }
+
+    /* Custom file input */
+    .file-label {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        cursor: pointer;
+        padding: 0.75rem 1rem;
+        background: rgba(255,255,255,0.06);
+        border: 1px dashed var(--glass-border);
+        border-radius: 0.75rem;
+        color: rgba(255,255,255,0.5);
+        font-size: 0.9rem;
+        transition: all 0.2s;
+    }
+    .file-label:hover { background: rgba(255,255,255,0.09); border-color: rgba(124,58,237,0.5); color: white; }
+    input[type="file"] { display: none; }
+
+    .btn-submit {
+        width: 100%;
+        padding: 0.9rem;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        color: white;
+        border: none;
+        border-radius: 0.75rem;
+        font-weight: 700;
+        font-size: 1rem;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(124,58,237,0.35);
+        transition: all 0.2s;
+        margin-top: 0.5rem;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(124,58,237,0.5); }
+
+    /* Homework list items */
+    .hw-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: 1rem;
+        padding: 1.2rem 1.5rem;
+        margin-bottom: 0.9rem;
+        transition: all 0.25s;
+        gap: 1rem;
+    }
+    .hw-item:hover { background: rgba(255,255,255,0.06); transform: translateX(4px); }
+
+    .hw-actions { display: flex; gap: 0.6rem; flex-shrink: 0; }
+    .icon-btn {
+        width: 38px; height: 38px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 0.6rem;
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+    }
+    .icon-btn-dl { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.6); border: 1px solid var(--glass-border); }
+    .icon-btn-dl:hover { background: rgba(255,255,255,0.12); color: white; }
+    .icon-btn-view { background: rgba(124,58,237,0.2); color: var(--primary-light); border: 1px solid rgba(124,58,237,0.35); }
+    .icon-btn-view:hover { background: rgba(124,58,237,0.4); color: white; }
+
+    .sub-count {
+        display: inline-block;
+        background: rgba(255,255,255,0.07);
+        border: 1px solid var(--glass-border);
+        border-radius: 2rem;
+        padding: 0.15rem 0.6rem;
+        font-size: 0.75rem;
+        color: rgba(255,255,255,0.5);
+        margin-top: 0.3rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="view-container">
+    <div style="margin-bottom: 2.5rem;">
+        <h1 style="font-size:2.25rem; font-weight:800; color:white; margin-bottom:0.35rem;">Assign Homework 📝</h1>
+        <p style="color:var(--text-muted); margin:0;">Create and distribute tasks for your students</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- LEFT: New Homework Form -->
+        <div class="col-lg-5">
+            <div class="glass-card">
+                <h4 style="color:white; font-weight:700; margin-bottom:1.75rem;">New Assignment</h4>
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <input type="text" name="subject" class="form-control" value="{{ request.user.subject }}" placeholder="e.g. Mathematics" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g. Chapter 1 Review" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Description / Instructions</label>
+                        <textarea name="description" class="form-control" rows="4" placeholder="What should students do for this assignment?" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Attached File <span style="color:rgba(255,255,255,0.3); font-weight:400; text-transform:none;">(optional)</span></label>
+                        <label class="file-label" for="hw-file">
+                            <i class="fas fa-cloud-upload-alt" style="font-size:1.1rem; color:var(--primary-light);"></i>
+                            <span id="file-name-display">Click to upload PDF, image or document</span>
+                        </label>
+                        <input type="file" id="hw-file" name="file" onchange="document.getElementById('file-name-display').textContent = this.files[0]?.name || 'Click to upload'">
+                    </div>
+                    <button type="submit" class="btn-submit">Post Homework</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- RIGHT: Homework List -->
+        <div class="col-lg-7">
+            <div class="glass-card">
+                <h4 style="color:white; font-weight:700; margin-bottom:1.75rem;">Recently Assigned</h4>
+                {% if homework_list %}
+                    {% for hw in homework_list %}
+                    <div class="hw-item">
+                        <div style="min-width:0;">
+                            <div style="color:white; font-weight:700; font-size:1rem; margin-bottom:0.2rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">{{ hw.title }}</div>
+                            <div style="color:var(--primary-light); font-size:0.82rem; font-weight:600;">{{ hw.subject }} &bull; {{ hw.created_at|date:"M d" }}</div>
+                            <span class="sub-count"><i class="fas fa-user"></i> {{ hw.submissions.count }} submission{% if hw.submissions.count != 1 %}s{% endif %}</span>
+                        </div>
+                        <div class="hw-actions">
+                            {% if hw.file %}
+                            <a href="{{ hw.file.url }}" class="icon-btn icon-btn-dl" title="Download file" target="_blank">
+                                <i class="fas fa-download"></i>
+                            </a>
+                            {% endif %}
+                            <a href="{% url 'teacher_view_homework_submissions' hw.id %}" class="icon-btn icon-btn-view" title="View submissions">
+                                <i class="fas fa-users"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div style="text-align:center; padding:3rem 0;">
+                        <i class="fas fa-clipboard-list" style="font-size:3rem; color:rgba(255,255,255,0.07); display:block; margin-bottom:1rem;"></i>
+                        <p style="color:rgba(255,255,255,0.35); margin:0;">No homework assigned yet. Create one!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

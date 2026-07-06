@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Submissions — {{ assignment.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .glass-card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: 1.25rem; padding: 1.75rem; animation: fadeUp 0.4s ease; }
+    table { width: 100%; border-collapse: collapse; }
+    th { background: rgba(255,255,255,0.05); text-align: left; padding: 0.8rem 1rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); border-bottom: 1px solid var(--glass-border); }
+    td { padding: 1rem; border-bottom: 1px solid var(--glass-border); font-size: 0.9rem; }
+    tr:last-child td { border-bottom: none; }
+    .badge-pending { background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .badge-graded  { background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .badge { padding: 0.25rem 0.65rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center;">
+    <div>
+        <h1>📋 {{ assignment.title }}</h1>
+        <p style="color: var(--text-muted); margin-top: 0.3rem;">{{ submissions.count }} submission{{ submissions.count|pluralize }} received</p>
+    </div>
+    <a href="{% url 'teacher_manage_assignments' %}" class="btn btn-primary">← Back</a>
+</div>
+
+<div class="glass-card">
+    {% if submissions %}
+    <table>
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Submitted At</th>
+                <th>Status</th>
+                <th>Marks</th>
+                <th>File</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sub in submissions %}
+            <tr>
+                <td><strong>{{ sub.student.fullname }}</strong><br><span style="color:var(--text-muted);font-size:0.8rem;">{{ sub.student.email }}</span></td>
+                <td style="color:var(--text-muted); font-size:0.85rem;">{{ sub.submitted_at|date:"M d, Y h:i A" }}</td>
+                <td><span class="badge {% if sub.status == 'Graded' %}badge-graded{% else %}badge-pending{% endif %}">{{ sub.status }}</span></td>
+                <td>{{ sub.marks|default:"—" }}</td>
+                <td><a href="{{ sub.file.url }}" target="_blank" style="color:var(--primary-light);font-size:0.85rem;"><i class="fas fa-download"></i> Download</a></td>
+                <td><a href="{% url 'teacher_grade_assignment_submission' sub.id %}" class="btn btn-primary" style="font-size:0.8rem;padding:0.4rem 0.9rem;">Grade</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center; padding:3rem; color:var(--text-muted);">
+        <i class="fas fa-inbox" style="font-size:2.5rem; opacity:0.3; display:block; margin-bottom:1rem;"></i>
+        No submissions yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

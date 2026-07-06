@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .welcome-banner {
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.3) 0%, rgba(6, 182, 212, 0.15) 100%);
+        border: 1px solid rgba(124, 58, 237, 0.25);
+        border-radius: 1.5rem;
+        padding: 2rem 2.5rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        animation: fadeUp 0.4s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    .welcome-banner::after {
+        content: '\f501';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        right: 2rem;
+        font-size: 8rem;
+        opacity: 0.05;
+        color: var(--primary-light);
+    }
+    .avatar {
+        width: 72px; height: 72px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid var(--primary-light);
+        box-shadow: 0 0 20px rgba(124,58,237,0.4);
+        flex-shrink: 0;
+    }
+    .avatar-placeholder {
+        width: 72px; height: 72px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.75rem; color: white; flex-shrink: 0;
+        border: 3px solid var(--primary-light);
+    }
+    .welcome-text h1 { font-size: 1.5rem; font-weight: 800; }
+    .welcome-text p { color: var(--text-muted); margin-top: 0.25rem; font-size: 0.9rem; }
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1.25rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: var(--glass);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.25rem;
+        padding: 1.5rem;
+        display: flex; align-items: center; gap: 1rem;
+        transition: all 0.25s;
+        animation: fadeUp 0.5s ease both;
+    }
+    .stat-card:hover { transform: translateY(-3px); box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+    .stat-icon {
+        width: 48px; height: 48px;
+        border-radius: 0.875rem;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.2rem; flex-shrink: 0;
+    }
+    .icon-purple { background: rgba(124, 58, 237, 0.2); color: var(--primary-light); }
+    .icon-cyan   { background: rgba(6, 182, 212, 0.2); color: #67e8f9; }
+    .icon-green  { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .stat-info h3 { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+    .stat-info p { color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem; }
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 1.5rem;
+    }
+    .section-card {
+        background: var(--glass);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.25rem;
+        padding: 1.75rem;
+        animation: fadeUp 0.5s 0.2s ease both;
+    }
+    .section-header {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 1.5rem;
+    }
+    .section-header h2 { font-size: 1.1rem; font-weight: 700; }
+    .empty-state {
+        text-align: center; padding: 2.5rem 1rem;
+        color: var(--text-muted); font-size: 0.9rem;
+    }
+    .empty-state i { font-size: 2.5rem; margin-bottom: 1rem; display: block; opacity: 0.4; }
+    .profile-box { text-align: center; margin-bottom: 1.5rem; }
+    .profile-box img, .profile-box .avatar-placeholder {
+        width: 90px; height: 90px; margin: 0 auto 1rem;
+        border-radius: 50%; object-fit: cover;
+        border: 3px solid var(--primary-light);
+        font-size: 2.2rem;
+    }
+    .profile-box h3 { font-weight: 700; font-size: 1rem; }
+    .profile-box p { color: var(--text-muted); font-size: 0.85rem; margin-top: 0.2rem; }
+    .info-row {
+        display: flex; justify-content: space-between;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid var(--glass-border);
+        font-size: 0.875rem;
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-row span:first-child { color: var(--text-muted); }
+    .info-row span:last-child { font-weight: 500; }
+    .badge {
+        padding: 0.25rem 0.625rem;
+        border-radius: 2rem;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    .badge-green { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+
+    @media (max-width: 768px) { .content-grid { grid-template-columns: 1fr; } }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="welcome-banner">
+    {% if user.profile %}
+        <img src="{{ user.profile.url }}" alt="Avatar" class="avatar">
+    {% else %}
+        <div class="avatar-placeholder"><i class="fas fa-user-graduate"></i></div>
+    {% endif %}
+    <div class="welcome-text">
+        <h1>Welcome back, {{ user.fullname|default:"Student" }}! 👋</h1>
+        <p>Keep learning — every lesson gets you one step closer to your goal.</p>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card" style="animation-delay: .05s">
+        <div class="stat-icon icon-purple"><i class="fas fa-book-open"></i></div>
+        <div class="stat-info"><h3>{{ enrolled_count }}</h3><p>Enrolled Courses</p></div>
+    </div>
+    <div class="stat-card" style="animation-delay: .1s">
+        <div class="stat-icon icon-cyan"><i class="fas fa-calendar-check"></i></div>
+        <div class="stat-info"><h3>{{ attendance_count }}</h3><p>Days Present</p></div>
+    </div>
+    <div class="stat-card" style="animation-delay: .15s">
+        <div class="stat-icon icon-green"><i class="fas fa-user-check"></i></div>
+        <div class="stat-info"><h3>{{ user.status }}</h3><p>Account Status</p></div>
+    </div>
+</div>
+
+<div class="content-grid">
+    <div class="section-card">
+        <div class="section-header">
+            <h2><i class="fas fa-chalkboard"></i> My Enrolled Courses</h2>
+        </div>
+        {% if enrolled_courses %}
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                {% for course in enrolled_courses %}
+                <div style="background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); border-radius: 0.875rem; padding: 1rem 1.25rem; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <div style="font-weight: 700; font-size: 0.95rem;">{{ course.name }}</div>
+                        <div style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.2rem;">{{ course.description|truncatechars:60|default:"No description" }}</div>
+                    </div>
+                    <div style="text-align: right; flex-shrink: 0; margin-left: 1rem;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.3rem;">Teachers</div>
+                        <div style="font-size: 0.8rem; font-weight: 500; color: #a78bfa;">
+                            {% for teacher in course.teachers.all %}{{ teacher.fullname }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <i class="fas fa-chalkboard"></i>
+                You haven't enrolled in any courses yet.<br>
+                <a href="{% url 'register_student' %}" style="color: var(--primary-light); margin-top: 0.5rem; display: inline-block;">Browse courses on registration</a>
+            </div>
+        {% endif %}
+    </div>
+    <div class="section-card">
+        <div class="profile-box">
+            {% if user.profile %}
+                <img src="{{ user.profile.url }}" alt="Profile">
+            {% else %}
+                <div class="avatar-placeholder" style="display:flex;"><i class="fas fa-user"></i></div>
+            {% endif %}
+            <h3>{{ user.fullname|default:"Student" }}</h3>
+            <p>{{ user.email }}</p>
+            <span class="badge badge-green" style="margin-top: 0.5rem; display: inline-block;">
+                <i class="fas fa-circle" style="font-size: 0.5rem; margin-right: 0.3rem;"></i>
+                Student
+            </span>
+            <div style="margin-top: 1.5rem;">
+                <a href="{% url 'student_profile' %}" class="btn btn-outline" style="width: 100%; font-size: 0.85rem; border: 1px solid var(--glass-border); color: var(--text-main); padding: 0.6rem;">
+                    <i class="fas fa-user-edit" style="margin-right: 0.5rem;"></i> Edit Profile
+                </a>
+            </div>
+        </div>
+        <div class="info-row">
+            <span>Phone</span>
+            <span>{{ user.phone|default:"—" }}</span>
+        </div>
+        <div class="info-row">
+            <span>Member since</span>
+            <span>{{ user.date_joined|date:"M Y" }}</span>
+        </div>
+    </div>
+</div>
+{% endblock %}

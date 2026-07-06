@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Submit Homework — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .view-container { animation: fadeUp 0.5s ease; }
+    .glass-card {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        padding: 2.5rem;
+        max-width: 700px;
+        margin: 0 auto;
+    }
+    .form-control {
+        background: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid var(--glass-border) !important;
+        color: white !important;
+        border-radius: 0.75rem !important;
+        padding: 0.85rem 1rem !important;
+    }
+    .form-control:focus {
+        background: rgba(255, 255, 255, 0.08) !important;
+        box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.3) !important;
+    }
+    .info-box {
+        background: rgba(124, 58, 237, 0.08);
+        border: 1px solid rgba(124, 58, 237, 0.2);
+        border-radius: 1rem;
+        padding: 1.25rem;
+        margin-bottom: 1.5rem;
+    }
+    .grade-box {
+        background: rgba(16, 185, 129, 0.08);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 1rem;
+        padding: 1.25rem;
+        margin-top: 1.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="view-container">
+    <div style="margin-bottom: 2.5rem; text-align: center;">
+        <h1 style="font-size: 2.25rem; font-weight: 800; color: white; margin-bottom: 0.5rem;">Submit Homework ✅</h1>
+        <p style="color: var(--text-muted);">{{ homework.subject }}</p>
+    </div>
+
+    <div class="glass-card">
+        <!-- Homework Info -->
+        <div class="info-box">
+            <h4 style="color: white; font-weight: 700; margin-bottom: 0.5rem;">{{ homework.title }}</h4>
+            <p style="color: rgba(255,255,255,0.6); margin-bottom: 0.75rem;">{{ homework.description }}</p>
+            {% if homework.file %}
+            <a href="{{ homework.file.url }}" target="_blank" style="color: var(--primary-light); font-weight: 600; text-decoration: none;">
+                <i class="fas fa-download"></i> Download Assignment File
+            </a>
+            {% endif %}
+        </div>
+
+        <!-- Submission Form -->
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-4">
+                <label class="form-label" style="color: rgba(255,255,255,0.7);">Upload Your File</label>
+                <input type="file" name="file" class="form-control" required>
+                <small style="color: rgba(255,255,255,0.3);">Upload PDF, Word, image or zip</small>
+            </div>
+            <button type="submit" class="btn-primary w-100" style="padding: 1rem; border-radius: 0.75rem; font-weight: 700; font-size: 1.1rem;">
+                {% if submission %}<i class="fas fa-redo"></i> Resubmit{% else %}<i class="fas fa-paper-plane"></i> Submit Homework{% endif %}
+            </button>
+        </form>
+
+        <!-- Grade info if already graded -->
+        {% if submission and submission.status == 'Graded' %}
+        <div class="grade-box">
+            <h5 style="color: #10b981; font-weight: 700;">✅ Graded</h5>
+            <p style="color: white;"><strong>Marks:</strong> {{ submission.marks }}</p>
+            {% if submission.feedback %}
+            <p style="color: rgba(255,255,255,0.7); margin-bottom: 0;"><strong>Feedback:</strong> {{ submission.feedback }}</p>
+            {% endif %}
+        </div>
+        {% elif submission %}
+        <div style="text-align: center; margin-top: 1.5rem; color: rgba(245, 158, 11, 0.6);">
+            <i class="fas fa-hourglass-half"></i> Awaiting teacher review
+        </div>
+        {% endif %}
+
+        <!-- Back link -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <a href="{% url 'student_homework' %}" style="color: rgba(255,255,255,0.5); text-decoration: none;">
+                <i class="fas fa-arrow-left"></i> Back to My Homework
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

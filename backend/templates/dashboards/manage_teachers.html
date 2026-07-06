@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Teachers — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        animation: fadeUp 0.4s ease;
+    }
+    .page-header h1 { font-size: 1.75rem; font-weight: 800; }
+    
+    .table-container {
+        background: var(--glass);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.25rem;
+        overflow: hidden;
+        animation: fadeUp 0.5s 0.1s ease both;
+    }
+    
+    table { width: 100%; border-collapse: collapse; }
+    th {
+        background: rgba(255, 255, 255, 0.03);
+        text-align: left;
+        padding: 1rem 1.5rem;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        border-bottom: 1px solid var(--glass-border);
+    }
+    td {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--glass-border);
+        font-size: 0.9rem;
+    }
+    tr:last-child td { border-bottom: none; }
+    
+    .user-info { display: flex; align-items: center; gap: 1rem; }
+    .user-avatar {
+        width: 40px; height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--glass-border);
+    }
+    .user-initials {
+        width: 40px; height: 40px;
+        border-radius: 50%;
+        background: #10b981;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 600; font-size: 0.9rem;
+    }
+    
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 2rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+    .status-Active { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .status-Pending { background: rgba(245, 158, 11, 0.15); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .status-Rejected { background: rgba(244, 63, 94, 0.15); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.3); }
+
+    .action-btns { display: flex; gap: 0.5rem; }
+    .btn-icon {
+        width: 32px; height: 32px;
+        border-radius: 0.5rem;
+        display: flex; align-items: center; justify-content: center;
+        border: 1px solid var(--glass-border);
+        background: rgba(255,255,255,0.05);
+        color: var(--text-main);
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-approve:hover { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #6ee7b7; }
+    .btn-reject:hover { background: rgba(244, 63, 94, 0.2); border-color: #f43f5e; color: #fda4af; }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Manage Teachers 🧑‍🏫</h1>
+        <p style="color: var(--text-muted); margin-top: 0.25rem;">Total teacher applications: {{ teachers.count }}</p>
+    </div>
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-outline" style="border: 1px solid var(--glass-border); color: var(--text-main);">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Teacher</th>
+                <th>Email</th>
+                <th>Subject</th>
+                <th>Phone</th>
+                <th>Status</th>
+                <th style="text-align: right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for teacher in teachers %}
+            <tr>
+                <td>
+                    <div class="user-info">
+                        {% if teacher.profile %}
+                        <img src="{{ teacher.profile.url }}" alt="" class="user-avatar">
+                        {% else %}
+                        <div class="user-initials">{{ teacher.fullname|slice:":1" }}</div>
+                        {% endif %}
+                        <span style="font-weight: 600;">{{ teacher.fullname }}</span>
+                    </div>
+                </td>
+                <td>{{ teacher.email }}</td>
+                <td><span style="font-weight: 500; color: #6ee7b7;">{{ teacher.subject|default:"—" }}</span></td>
+                <td>{{ teacher.phone|default:"—" }}</td>
+                <td>
+                    <span class="status-badge status-{{ teacher.status }}">
+                        {% if teacher.status == 'Active' %}<i class="fas fa-check-circle"></i>
+                        {% elif teacher.status == 'Pending' %}<i class="fas fa-clock"></i>
+                        {% else %}<i class="fas fa-times-circle"></i>{% endif %}
+                        {{ teacher.status }}
+                    </span>
+                </td>
+                <td style="text-align: right;">
+                    {% if teacher.status == 'Pending' %}
+                    <div class="action-btns" style="justify-content: flex-end;">
+                        <form method="POST" action="{% url 'admin_approve_teacher' teacher.pk %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="approve">
+                            <button type="submit" class="btn-icon btn-approve" title="Approve">
+                                <i class="fas fa-check"></i>
+                            </button>
+                        </form>
+                        <form method="POST" action="{% url 'admin_approve_teacher' teacher.pk %}" style="display: inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reject">
+                            <button type="submit" class="btn-icon btn-reject" title="Reject">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% else %}
+                    <span style="color: var(--text-muted); font-size: 0.8rem;">No actions</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                    <i class="fas fa-users-slash" style="font-size: 2rem; display: block; margin-bottom: 1rem; opacity: 0.4;"></i>
+                    No teacher applications yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+
+{% block title %}View Assignments — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .view-container {
+        animation: fadeUp 0.5s ease;
+    }
+    
+    .assignment-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+    
+    .assignment-card {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.25rem;
+        padding: 1.75rem;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 1.5rem;
+        transition: all 0.2s;
+        animation: slideIn 0.4s ease forwards;
+    }
+    
+    .assignment-card:hover { border-color: var(--primary); transform: translateX(5px); }
+    
+    .student-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: rgba(124, 58, 237, 0.1);
+        color: var(--primary-light);
+        padding: 0.4rem 0.8rem;
+        border-radius: 2rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-bottom: 0.75rem;
+    }
+    
+    .btn-download {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+        color: var(--text-main);
+        padding: 0.75rem 1.25rem;
+        border-radius: 0.75rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        transition: all 0.2s;
+    }
+    
+    .btn-download:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateX(-20px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="view-container">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="font-size: 2rem; font-weight: 800;">Student Submissions 📬</h1>
+        <p style="color: var(--text-muted);">Review and download assignments submitted by your students.</p>
+    </div>
+
+    <div class="assignment-list">
+        {% for assignment in assignments %}
+        <div class="assignment-card">
+            <div>
+                <div class="student-badge">
+                    <i class="fas fa-user-graduate"></i> {{ assignment.student.fullname }}
+                </div>
+                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; color: white;">{{ assignment.title }}</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">{{ assignment.description|default:"No description provided." }}</p>
+                <p style="font-size: 0.75rem; color: rgba(255,255,255,0.2); margin-top: 1rem;">
+                    Submitted on {{ assignment.submitted_at|date:"M d, Y" }} at {{ assignment.submitted_at|date:"h:i A" }}
+                </p>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 1rem; align-items: flex-end;">
+                <a href="{{ assignment.file.url }}" class="btn-download" target="_blank" download>
+                    <i class="fas fa-file-download"></i> Download Work
+                </a>
+                
+                <form action="{% url 'grade_assignment' assignment.id %}" method="POST" style="background: rgba(255,255,255,0.02); padding: 1.5rem; border-radius: 1.25rem; border: 1px solid var(--glass-border); width: 320px; display: flex; flex-direction: column; gap: 1rem;">
+                    {% csrf_token %}
+                    <div>
+                        <label style="font-size: 0.7rem; font-weight: 800; color: var(--primary-light); margin-bottom: 0.75rem; display: block; text-transform: uppercase; letter-spacing: 0.1em;">Assignment Grading</label>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 0.75rem; margin-bottom: 1rem;">
+                            <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                                <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">MARKS</span>
+                                <input type="number" name="marks" step="0.01" value="{{ assignment.marks|default:'' }}" placeholder="0.00" 
+                                    style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); color: white; padding: 0.75rem; border-radius: 0.75rem; font-size: 1rem; outline: none; transition: all 0.2s;" 
+                                    onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--glass-border)'" required>
+                            </div>
+                            
+                            <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+                                <span style="font-size: 0.65rem; color: var(--text-muted); font-weight: 600;">STATUS</span>
+                                <select name="status" 
+                                    style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); color: white; padding: 0.75rem; border-radius: 0.75rem; font-size: 0.9rem; outline: none; transition: all 0.2s; cursor: pointer;"
+                                    onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--glass-border)'">
+                                    <option value="Pending" style="background: #1a1b2e;" {% if assignment.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                    <option value="Graded" style="background: #1a1b2e;" {% if assignment.status == 'Graded' %}selected{% endif %}>Graded</option>
+                                    <option value="Published" style="background: #1a1b2e;" {% if assignment.status == 'Published' %}selected{% endif %}>Published</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; padding: 0.85rem; font-size: 0.95rem; border-radius: 0.75rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 0.6rem;">
+                            <i class="fas fa-save"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div style="text-align: center; padding: 5rem; background: var(--glass); border-radius: 2rem; border: 1px dashed var(--glass-border);">
+            <i class="fas fa-inbox" style="font-size: 3rem; color: var(--text-muted); opacity: 0.2; margin-bottom: 1.5rem;"></i>
+            <h3 style="color: white; margin-bottom: 0.5rem;">No assignments yet</h3>
+            <p style="color: var(--text-muted);">Students haven't submitted any assignments to you yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

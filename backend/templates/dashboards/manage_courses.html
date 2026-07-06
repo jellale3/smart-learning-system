@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Courses — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        animation: fadeUp 0.4s ease;
+    }
+    .page-header h1 { font-size: 1.75rem; font-weight: 800; }
+    
+    .table-container {
+        background: var(--glass);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.25rem;
+        overflow: hidden;
+        animation: fadeUp 0.5s 0.1s ease both;
+    }
+    
+    table { width: 100%; border-collapse: collapse; }
+    th {
+        background: rgba(255, 255, 255, 0.03);
+        text-align: left;
+        padding: 1rem 1.5rem;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        border-bottom: 1px solid var(--glass-border);
+    }
+    td {
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--glass-border);
+        font-size: 0.9rem;
+    }
+    tr:last-child td { border-bottom: none; }
+
+    .teacher-badge {
+        display: inline-block;
+        background: rgba(124, 58, 237, 0.2);
+        color: #a78bfa;
+        padding: 0.25rem 0.6rem;
+        border-radius: 0.5rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        margin-right: 0.25rem;
+        margin-bottom: 0.25rem;
+    }
+
+    .action-btn {
+        width: 32px; height: 32px;
+        border-radius: 0.5rem;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid var(--glass-border);
+        background: rgba(255,255,255,0.05);
+        color: var(--text-main);
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+    .action-btn:hover { background: rgba(14, 165, 233, 0.2); border-color: #0ea5e9; color: #38bdf8; }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>Manage Courses 📚</h1>
+        <p style="color: var(--text-muted); margin-top: 0.25rem;">Total courses: {{ courses.count }}</p>
+    </div>
+    <div style="display: flex; gap: 1rem;">
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline" style="border: 1px solid var(--glass-border); color: var(--text-main);">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+        <a href="{% url 'admin_add_course' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Course
+        </a>
+    </div>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Course Name</th>
+                <th>Description</th>
+                <th>Duration</th>
+                <th>Assigned Teachers</th>
+                <th>Created At</th>
+                <th style="text-align: right;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for course in courses %}
+            <tr>
+                <td><span style="font-weight: 600;">{{ course.name }}</span></td>
+                <td><span style="color: var(--text-muted);">{{ course.description|truncatechars:50|default:"—" }}</span></td>
+                <td><span style="color: var(--text-muted);">{{ course.duration|truncatechars:50|default:"—" }}</span></td>
+                <td>
+                    {% for teacher in course.teachers.all %}
+                        <span class="teacher-badge">{{ teacher.fullname }}</span>
+                    {% empty %}
+                        <span style="color: var(--text-muted);">No teachers assigned</span>
+                    {% endfor %}
+                </td>
+                <td>{{ course.created_at|date:"M d, Y" }}</td>
+                <td style="text-align: right;">
+                    <a href="{% url 'admin_edit_course' course.id %}" class="action-btn" title="Edit Course">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center; padding: 3rem; color: var(--text-muted);">
+                    <i class="fas fa-book-open" style="font-size: 2rem; display: block; margin-bottom: 1rem; opacity: 0.4;"></i>
+                    No courses available yet. Click "Add Course" to create one.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

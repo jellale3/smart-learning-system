@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Exams & Results — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .view-container { animation: fadeUp 0.5s ease; }
+    .exam-grid, .results-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); }
+    .exam-card, .result-card {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        padding: 1.75rem;
+        transition: all 0.3s ease;
+    }
+    .exam-card:hover { border-color: var(--primary); transform: translateY(-5px); box-shadow: 0 10px 30px rgba(124, 58, 237, 0.1); }
+    .score-pill {
+        padding: 0.5rem 1rem;
+        background: var(--primary);
+        color: white;
+        border-radius: 2rem;
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+    .section-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--primary-light); padding-left: 0.5rem; border-left: 4px solid var(--primary); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="view-container">
+    <div style="margin-bottom: 3rem;">
+        <h1 style="font-size: 2.5rem; font-weight: 800;">Evaluations 🎯</h1>
+        <p style="color: var(--text-muted);">Take available assessments or review your past performance.</p>
+    </div>
+
+    <div style="margin-bottom: 4rem;">
+        <h2 class="section-title">Available Exams</h2>
+        <div class="exam-grid">
+            {% for exam in exams %}
+            <div class="exam-card">
+                <h3 style="font-size: 1.35rem; font-weight: 700; color: white; margin-bottom: 0.75rem;">{{ exam.title }}</h3>
+                <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.6;">{{ exam.description|truncatewords:25|default:"No description provided." }}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="color: rgba(255,255,255,0.4); font-size: 0.8rem;">
+                        <i class="fas fa-user-tie"></i> By {{ exam.teacher.fullname }}
+                    </div>
+                    <a href="{% url 'student_take_exam' exam.id %}" class="btn-primary" style="padding: 0.6rem 1.2rem; border-radius: 0.75rem; text-decoration: none; font-weight: 700; font-size: 0.85rem;">
+                        Take Exam <i class="fas fa-play" style="font-size: 0.7rem; margin-left: 0.3rem;"></i>
+                    </a>
+                </div>
+            </div>
+            {% empty %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem; background: rgba(255,255,255,0.02); border-radius: 1.5rem; border: 1px dashed var(--glass-border);">
+                <p style="color: var(--text-muted); font-style: italic;">No new assessments available right now.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div>
+        <h2 class="section-title">Your Results</h2>
+        <div class="results-grid">
+            {% for result in results %}
+            <div class="result-card">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+                    <h3 style="font-size: 1.2rem; font-weight: 700; color: white;">{{ result.exam.title }}</h3>
+                    <div class="score-pill">{{ result.marks }}%</div>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.85rem;">Attempted on {{ result.submitted_at|date:"M d, Y" }}</p>
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.05); color: var(--primary-light); font-size: 0.8rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center;">
+                    <span>STATUS: {% if result.marks >= 40 %}PASSED{% else %}NEEDS IMPROVEMENT{% endif %}</span>
+                    <a href="{% url 'student_exam_detail' result.id %}" style="color: var(--primary-light); text-decoration: none;">View Detail <i class="fas fa-eye"></i></a>
+                </div>
+            </div>
+            {% empty %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 4rem; background: rgba(255,255,255,0.02); border-radius: 1.5rem; border: 1px dashed var(--glass-border);">
+                <p style="color: var(--text-muted); font-style: italic;">No past results found.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

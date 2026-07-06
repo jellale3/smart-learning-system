@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Assignments — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .assignment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; margin-top: 1rem; animation: fadeUp 0.4s ease; }
+    .assignment-card {
+        background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--glass-border);
+        border-radius: 1.25rem; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem;
+        transition: all 0.25s;
+    }
+    .assignment-card:hover { transform: translateY(-4px); box-shadow: 0 15px 35px rgba(0,0,0,0.25); }
+    .card-title { font-weight: 800; font-size: 1rem; }
+    .card-desc { color: var(--text-muted); font-size: 0.85rem; line-height: 1.5; }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: auto; }
+    .badge-due { background: rgba(245,158,11,0.18); color: #fcd34d; padding: 0.25rem 0.65rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; }
+    .badge-submitted { background: rgba(16,185,129,0.18); color: #6ee7b7; padding: 0.25rem 0.65rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.3rem; }
+    .mark-display {
+        margin-top: 0.5rem;
+        padding: 0.75rem;
+        background: rgba(16, 185, 129, 0.1);
+        border-radius: 0.75rem;
+        border: 1px dashed rgba(16, 185, 129, 0.3);
+    }
+    .mark-value { font-size: 1.1rem; font-weight: 800; color: #6ee7b7; }
+    .feedback-text { font-size: 0.8rem; color: var(--text-muted); font-style: italic; margin-top: 0.4rem; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="margin-bottom: 2rem;">
+    <h1>📋 My Assignments</h1>
+    <p style="color: var(--text-muted); margin-top: 0.3rem;">View all published assignments and submit your work.</p>
+</div>
+
+<div class="assignment-grid">
+    {% for a in assignments %}
+    <div class="assignment-card">
+        <div>
+            <div class="card-title">{{ a.title }}</div>
+            <div class="card-desc" style="margin-top:0.4rem;">{{ a.description|truncatechars:100|default:"No description provided." }}</div>
+            <div style="margin-top:0.75rem; font-size:0.8rem; color:var(--text-muted);">
+                <i class="fas fa-chalkboard-teacher"></i> {{ a.teacher.fullname }}
+            </div>
+        </div>
+        {% if a.due_date %}
+        <div><span class="badge-due">📅 Due {{ a.due_date|date:"M d, Y" }}</span></div>
+        {% endif %}
+        {% if a.file %}
+        <div><a href="{{ a.file.url }}" target="_blank" style="color:var(--primary-light); font-size:0.85rem;"><i class="fas fa-paperclip"></i> Download Attachment</a></div>
+        {% endif %}
+        <div class="card-footer">
+            {% if a.user_submission %}
+                <div style="display: flex; flex-direction: column; width: 100%;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span class="badge-submitted"><i class="fas fa-check-circle"></i> Submitted</span>
+                        {% if a.user_submission.status == 'Graded' %}
+                            <span style="font-size: 0.75rem; font-weight: 700; color: #6ee7b7; text-transform: uppercase; letter-spacing: 0.05em;">Graded</span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if a.user_submission.status == 'Graded' %}
+                        <div class="mark-display">
+                            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                                <span style="font-size: 0.75rem; color: var(--text-muted);">Grade Mark</span>
+                                <span class="mark-value">{{ a.user_submission.marks }}</span>
+                            </div>
+                            {% if a.user_submission.feedback %}
+                                <div class="feedback-text">
+                                    <i class="fas fa-comment-dots" style="margin-right: 0.2rem; opacity: 0.7;"></i> 
+                                    {{ a.user_submission.feedback }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                </div>
+            {% else %}
+                <a href="{% url 'student_submit_published_assignment' a.id %}" class="btn btn-primary" style="font-size:0.85rem; padding:0.55rem 1.25rem;">
+                    Submit →
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1/-1; text-align: center; padding: 4rem; color: var(--text-muted);">
+        <i class="fas fa-clipboard-list" style="font-size:2.5rem; display:block; margin-bottom:1rem; opacity:0.3;"></i>
+        No assignments published yet. Check back later!
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Taking Exam — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .exam-container { animation: fadeUp 0.5s ease; max-width: 800px; margin: 0 auto; }
+    .question-card {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        padding: 2.25rem;
+        margin-bottom: 2rem;
+    }
+    .option-btn {
+        display: block;
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        border-radius: 1rem;
+        padding: 1.25rem 1.75rem;
+        margin-bottom: 1rem;
+        text-align: left;
+        color: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 1rem;
+        position: relative;
+    }
+    .option-btn:hover { background: rgba(124, 58, 237, 0.1); border-color: var(--primary); }
+    .option-btn input { display: none; }
+    .option-btn.selected { background: var(--primary); border-color: var(--primary); font-weight: 700; box-shadow: 0 10px 20px rgba(124, 58, 237, 0.2); }
+</style>
+<script>
+    function selectOption(questionId, optionNum) {
+        // Remove selection from all options of this question
+        const options = document.querySelectorAll(`[data-question="${questionId}"]`);
+        options.forEach(opt => opt.classList.remove('selected'));
+        
+        // Select the clicked option
+        const selectedOpt = document.getElementById(`opt_${questionId}_${optionNum}`);
+        selectedOpt.checked = true;
+        selectedOpt.parentElement.classList.add('selected');
+    }
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="exam-container">
+    <div style="margin-bottom: 3rem; text-align: center;">
+        <h1 style="font-size: 2.5rem; font-weight: 800;">{{ exam.title }}</h1>
+        <p style="color: var(--text-muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">{{ exam.description }}</p>
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+        {% for question in questions %}
+        <div class="question-card">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: white; margin-bottom: 2rem;">
+                <span style="color: var(--primary-light);">Q{{ forloop.counter }}.</span> {{ question.question_text }}
+            </h3>
+
+            <label class="option-btn" data-question="{{ question.id }}" onclick="selectOption({{ question.id }}, 1)">
+                <input type="radio" name="question_{{ question.id }}" id="opt_{{ question.id }}_1" value="1">
+                {{ question.option1 }}
+            </label>
+            <label class="option-btn" data-question="{{ question.id }}" onclick="selectOption({{ question.id }}, 2)">
+                <input type="radio" name="question_{{ question.id }}" id="opt_{{ question.id }}_2" value="2">
+                {{ question.option2 }}
+            </label>
+            <label class="option-btn" data-question="{{ question.id }}" onclick="selectOption({{ question.id }}, 3)">
+                <input type="radio" name="question_{{ question.id }}" id="opt_{{ question.id }}_3" value="3">
+                {{ question.option3 }}
+            </label>
+            <label class="option-btn" data-question="{{ question.id }}" onclick="selectOption({{ question.id }}, 4)">
+                <input type="radio" name="question_{{ question.id }}" id="opt_{{ question.id }}_4" value="4">
+                {{ question.option4 }}
+            </label>
+        </div>
+        {% endfor %}
+
+        <div style="margin: 4rem 0; text-align: center;">
+            <button type="submit" class="btn-primary" style="padding: 1.25rem 4rem; border-radius: 1.25rem; font-size: 1.2rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;">
+                Submit Final Answers <i class="fas fa-paper-plane" style="margin-left: 0.5rem;"></i>
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

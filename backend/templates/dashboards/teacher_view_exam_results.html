@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}Exam Results — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .view-container { animation: fadeUp 0.5s ease; }
+    .results-table {
+        width: 100%;
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        overflow: hidden;
+        margin-top: 1.5rem;
+    }
+    .results-table th { background: rgba(255,255,255,0.05); padding: 1.25rem 1.75rem; text-align: left; font-weight: 700; color: var(--primary-light); }
+    .results-table td { padding: 1.25rem 1.75rem; border-top: 1px solid var(--glass-border); color: white; }
+    .score-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 2rem;
+        font-weight: 800;
+        font-size: 0.85rem;
+    }
+    .score-high { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+    .score-mid { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+    .score-low { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="view-container">
+    <div style="margin-bottom: 2.5rem; display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h1 style="font-size: 2.25rem; font-weight: 800;">Results: {{ exam.title }} 📊</h1>
+            <p style="color: var(--text-muted);">Detailed performance analysis for all submitted attempts.</p>
+        </div>
+        <a href="{% url 'teacher_manage_exams' %}" class="btn-secondary" style="padding: 0.8rem 1.6rem; border-radius: 0.8rem; text-decoration: none; font-weight: 600; border: 1px solid var(--glass-border); color: white;">
+            <i class="fas fa-arrow-left"></i> Back to Exams
+        </a>
+    </div>
+
+    {% if results %}
+    <table class="results-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Attempted On</th>
+                <th>Score</th>
+                <th>Performance</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for result in results %}
+            <tr>
+                <td style="font-weight: 700;">{{ result.student.fullname }}</td>
+                <td>{{ result.submitted_at|date:"M d, Y" }} at {{ result.submitted_at|date:"h:i A" }}</td>
+                <td style="font-weight: 800; font-size: 1.1rem;">{{ result.marks }}%</td>
+                <td>
+                    {% if result.marks >= 80 %}
+                        <span class="score-badge score-high">EXCELLENT</span>
+                    {% elif result.marks >= 40 %}
+                        <span class="score-badge score-mid">PASS</span>
+                    {% else %}
+                        <span class="score-badge score-low">FAIL</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'teacher_view_student_exam_detail' result.id %}" class="btn-primary" style="padding: 0.4rem 0.8rem; border-radius: 0.5rem; text-decoration: none; font-size: 0.8rem;">
+                        View Detail
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 6rem; background: var(--glass); border-radius: 2rem; border: 1px dashed var(--glass-border);">
+        <i class="fas fa-user-clock" style="font-size: 4rem; opacity: 0.2; margin-bottom: 1.5rem; color: var(--text-muted);"></i>
+        <h2 style="color: white; margin-bottom: 0.5rem;">No attempts yet</h2>
+        <p style="color: var(--text-muted);">Students haven't taken this exam yet. Results will appear here automatically.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,315 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Registration — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Override container to be a direct centering flex box */
+    .container {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: calc(100vh - 130px) !important;
+        padding: 2rem 1rem !important;
+        max-width: none !important;
+        width: 100% !important;
+    }
+
+    .auth-split {
+        display: grid;
+        grid-template-columns: 1fr 1.2fr;
+        gap: 0;
+        width: 100%;
+        max-width: 920px;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+        border: 1px solid var(--glass-border);
+    }
+    .auth-panel-left {
+        background: linear-gradient(160deg, var(--primary-dark) 0%, #1e1b4b 100%);
+        padding: 3rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .auth-panel-left::before {
+        content: '';
+        position: absolute;
+        width: 300px; height: 300px;
+        background: radial-gradient(circle, var(--accent) 0%, transparent 70%);
+        bottom: -80px; right: -80px;
+        opacity: 0.2;
+    }
+    .auth-panel-left h2 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin-bottom: 1rem;
+        line-height: 1.2;
+        position: relative;
+        z-index: 1;
+    }
+    .auth-panel-left p {
+        color: rgba(255,255,255,0.65);
+        font-size: 0.95rem;
+        line-height: 1.6;
+        position: relative;
+        z-index: 1;
+    }
+    .feature-list { margin-top: 2rem; position: relative; z-index: 1; }
+    .feature-item {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        color: rgba(255,255,255,0.8);
+    }
+    .feature-item i {
+        width: 32px; height: 32px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.8rem;
+        flex-shrink: 0;
+    }
+    .auth-panel-right {
+        background: rgba(15, 12, 41, 0.85);
+        backdrop-filter: blur(20px);
+        padding: 2.5rem;
+        overflow-y: auto;
+    }
+    .auth-panel-right h3 {
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    .auth-panel-right .sub { color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.75rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .form-group { margin-bottom: 1.25rem; }
+    .form-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.4rem;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .input-wrapper { position: relative; }
+    .input-wrapper i {
+        position: absolute;
+        left: 0.875rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        pointer-events: none;
+    }
+    .input-wrapper input,
+    .input-wrapper textarea {
+        width: 100%;
+        padding: 0.75rem 0.875rem 0.75rem 2.5rem;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid var(--glass-border);
+        border-radius: 0.625rem;
+        font-size: 0.9rem;
+        color: var(--text-main);
+        transition: all 0.25s;
+        font-family: inherit;
+    }
+    .input-wrapper textarea {
+        padding-top: 0.75rem;
+        resize: none;
+    }
+    .input-wrapper input::placeholder,
+    .input-wrapper textarea::placeholder { color: var(--text-muted); }
+    .input-wrapper input:focus,
+    .input-wrapper textarea:focus {
+        outline: none;
+        border-color: var(--primary-light);
+        background: rgba(124,58,237,0.08);
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+    }
+    .file-input-wrapper {
+        position: relative;
+        overflow: hidden;
+        border: 1px dashed var(--glass-border);
+        border-radius: 0.625rem;
+        padding: 0.75rem 1rem;
+        background: rgba(255,255,255,0.03);
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+    .file-input-wrapper:hover {
+        border-color: var(--primary-light);
+        background: rgba(124,58,237,0.06);
+        color: var(--primary-light);
+    }
+    .file-input-wrapper input[type="file"] {
+        position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%;
+    }
+    .checkbox-list {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+        border-radius: 0.625rem;
+        padding: 0.5rem;
+        max-height: 150px;
+        overflow-y: auto;
+    }
+    .checkbox-item {
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 0.75rem;
+        cursor: pointer;
+        border-radius: 0.5rem;
+        transition: background 0.2s;
+        margin-bottom: 0.2rem;
+    }
+    .checkbox-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+    .checkbox-item input[type="checkbox"] {
+        margin-right: 0.75rem;
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: var(--primary);
+        cursor: pointer;
+    }
+    .checkbox-item span {
+        color: var(--text-main);
+        font-size: 0.9rem;
+    }
+    .btn-full { width: 100%; padding: 0.9rem; font-size: 0.95rem; margin-top: 0.5rem; }
+    .auth-footer {
+        text-align: center;
+        margin-top: 1.25rem;
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+    .auth-footer a { color: var(--primary-light); text-decoration: none; font-weight: 600; }
+    .auth-footer a:hover { text-decoration: underline; }
+
+    @media (max-width: 700px) {
+        .auth-split { grid-template-columns: 1fr; }
+        .auth-panel-left { display: none; }
+        .form-row { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-split" style="animation: fadeUp .5s ease; width:100%; max-width:920px;">
+        <!-- Left panel -->
+        <div class="auth-panel-left">
+            <h2>Start Learning Today ✨</h2>
+            <p>Join thousands of students building their future with SmartLearn's personalised courses and expert guidance.</p>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <i class="fas fa-video"></i>
+                    Access 1000+ premium video courses
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-certificate"></i>
+                    Earn industry-recognised certificates
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-users"></i>
+                    Connect with a global community
+                </div>
+                <div class="feature-item">
+                    <i class="fas fa-mobile-alt"></i>
+                    Learn anywhere, on any device
+                </div>
+            </div>
+        </div>
+        <!-- Right panel (form) -->
+        <div class="auth-panel-right">
+            <h3>Create Student Account</h3>
+            <p class="sub">Fill in your details to get started.</p>
+            <form method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="fullname">Full Name</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user"></i>
+                            <input type="text" id="fullname" name="fullname" placeholder="John Doe" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">Phone</label>
+                        <div class="input-wrapper">
+                            <i class="fas fa-phone"></i>
+                            <input type="tel" id="phone" name="phone" placeholder="+1 234 567 890" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="john@example.com" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="Create a strong password" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <div class="input-wrapper">
+                        <i class="fas fa-map-marker-alt" style="top: 1rem; transform: none;"></i>
+                        <textarea id="address" name="address" rows="2" placeholder="Your residential address" required></textarea>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Profile Picture</label>
+                    <div class="file-input-wrapper">
+                        <i class="fas fa-camera" style="margin-right: 0.5rem;"></i> Click to upload photo
+                        <input type="file" id="profile" name="profile" accept="image/*" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Enroll in Courses (Optional)</label>
+                    <div class="checkbox-list">
+                        {% for course in courses %}
+                        <label class="checkbox-item">
+                            <input type="checkbox" name="courses" value="{{ course.id }}">
+                            <span>{{ course.name }}</span>
+                        </label>
+                        {% empty %}
+                        <span style="color: var(--text-muted); padding: 0.5rem; font-size: 0.85rem;">No courses available yet.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    <i class="fas fa-user-plus"></i> Create My Account
+                </button>
+            </form>
+            <div class="auth-footer">
+                Already a member? <a href="{% url 'user_login' %}">Sign in</a>
+                &nbsp;|&nbsp;
+                Teacher? <a href="{% url 'register_teacher' %}">Apply here</a>
+            </div>
+        </div>
+</div>
+
+<style>
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+
+{% block title %}Study Materials — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    .browse-container {
+        animation: fadeUp 0.5s ease;
+    }
+    
+    .subject-filter {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        padding: 0.5rem 0 1.5rem;
+        margin-bottom: 1.5rem;
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    .subject-filter::-webkit-scrollbar { display: none; }
+    
+    .subject-chip {
+        padding: 0.6rem 1.25rem;
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        color: var(--text-muted);
+        border-radius: 2rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        transition: all 0.2s;
+    }
+    
+    .subject-chip:hover { border-color: #3b82f6; color: white; }
+    .subject-chip.active {
+        background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        color: white;
+        border: none;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    
+    .notes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.5rem;
+    }
+    
+    .note-card {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        padding: 1.75rem;
+        transition: all 0.3s ease;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .note-card:hover {
+        transform: translateY(-5px);
+        border-color: #3b82f6;
+        box-shadow: 0 10px 30px rgba(59, 130, 246, 0.15);
+    }
+    
+    .note-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 1.25rem;
+    }
+    
+    .note-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+    }
+    
+    .icon-PDF { background: rgba(239, 68, 68, 0.1); color: #ef4444; }
+    .icon-Image { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+    .icon-Video { background: rgba(168, 85, 247, 0.1); color: #a855f7; }
+    
+    .subject-badge {
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 0.35rem 0.75rem;
+        border-radius: 0.5rem;
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+    
+    .teacher-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: auto;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--glass-border);
+    }
+    
+    .teacher-info img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    
+    .btn-view {
+        background: rgba(255,255,255,0.05);
+        color: var(--text-main);
+        padding: 0.6rem 1rem;
+        border-radius: 0.75rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid var(--glass-border);
+        transition: all 0.2s;
+        text-align: center;
+        margin-top: 1.25rem;
+    }
+    
+    .btn-view:hover { background: #3b82f6; color: white; border-color: #3b82f6; }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="browse-container">
+    <div style="margin-bottom: 2rem;">
+        <h1 style="font-size: 2rem; font-weight: 800;">Study Materials Center 📚</h1>
+        <p style="color: var(--text-muted);">Access notes, images, and video tutorials uploaded by your teachers.</p>
+    </div>
+
+    <div class="subject-filter">
+        <a href="{% url 'student_notes' %}" class="subject-chip {% if not selected_subject %}active{% endif %}">All Subjects</a>
+        {% for subject in subjects %}
+            <a href="?subject={{ subject }}" class="subject-chip {% if selected_subject == subject %}active{% endif %}">{{ subject }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="notes-grid">
+        {% for note in notes %}
+        <div class="note-card">
+            <div class="note-header">
+                <div class="note-icon icon-{{ note.note_type }}">
+                    {% if note.note_type == 'PDF' %}<i class="fas fa-file-pdf"></i>
+                    {% elif note.note_type == 'Image' %}<i class="fas fa-file-image"></i>
+                    {% else %}<i class="fas fa-file-video"></i>{% endif %}
+                </div>
+                <span class="subject-badge">{{ note.subject }}</span>
+            </div>
+            
+            <h3 style="font-size: 1.15rem; font-weight: 700; margin-bottom: 0.6rem; color: white;">{{ note.title }}</h3>
+            <p style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem;">{{ note.description|default:"No description provided."|truncatechars:120 }}</p>
+            
+            <a href="{{ note.file.url }}" target="_blank" class="btn-view">
+                <i class="fas fa-eye"></i> View Resource
+            </a>
+            
+            <div class="teacher-info">
+                {% if note.teacher.profile %}
+                    <img src="{{ note.teacher.profile.url }}" alt="">
+                {% else %}
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: #10b981; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: white; font-weight: 700;">
+                        {{ note.teacher.fullname|slice:":1" }}
+                    </div>
+                {% endif %}
+                <div>
+                    <p style="font-size: 0.8rem; font-weight: 700; color: var(--text-main);">{{ note.teacher.fullname }}</p>
+                    <p style="font-size: 0.7rem; color: var(--text-muted);">Uploaded on {{ note.created_at|date:"M d, Y" }}</p>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div style="grid-column: 1 / -1; text-align: center; padding: 5rem 2rem; background: var(--glass); border-radius: 2rem; border: 1px dashed var(--glass-border);">
+            <i class="fas fa-search" style="font-size: 3rem; color: var(--text-muted); opacity: 0.2; margin-bottom: 1.5rem;"></i>
+            <h3 style="color: white; margin-bottom: 0.5rem;">No resources found</h3>
+            <p style="color: var(--text-muted);">There are no study materials available for this subject yet.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

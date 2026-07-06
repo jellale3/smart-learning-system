@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+
+{% block title %}Login — SmartLearn{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Override container to be a direct centering flex box */
+    .container {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        min-height: calc(100vh - 130px) !important;
+        padding: 2rem 1rem !important;
+        max-width: none !important;
+        width: 100% !important;
+    }
+
+    .auth-card-wrap {
+        width: 100%;
+        max-width: 480px;
+    }
+    .auth-logo {
+        text-align: center;
+        margin-bottom: 1.75rem;
+    }
+    .auth-logo h1 {
+        font-size: 1.8rem;
+        font-weight: 800;
+        background: linear-gradient(90deg, var(--primary-light), var(--accent));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    .auth-logo p { color: var(--text-muted); font-size: 0.9rem; margin-top: 0.4rem; }
+
+    .form-group { margin-bottom: 1.4rem; }
+    .form-group label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 0.4rem;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .input-wrapper { position: relative; }
+    .input-wrapper i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        pointer-events: none;
+    }
+    .input-wrapper input {
+        width: 100%;
+        padding: 0.875rem 1rem 0.875rem 2.75rem;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid var(--glass-border);
+        border-radius: 0.75rem;
+        font-size: 0.95rem;
+        color: var(--text-main);
+        transition: all 0.25s;
+    }
+    .input-wrapper input::placeholder { color: var(--text-muted); }
+    .input-wrapper input:focus {
+        outline: none;
+        border-color: var(--primary-light);
+        background: rgba(124,58,237,0.08);
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    }
+    .btn-full { width: 100%; padding: 1rem; font-size: 1rem; margin-top: 0.5rem; }
+    .form-divider {
+        text-align: center;
+        margin: 1.5rem 0;
+        position: relative;
+        color: var(--text-muted);
+        font-size: 0.82rem;
+    }
+    .form-divider::before, .form-divider::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        width: 40%;
+        height: 1px;
+        background: var(--glass-border);
+    }
+    .form-divider::before { left: 0; }
+    .form-divider::after { right: 0; }
+    .register-links { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .btn-outline {
+        background: transparent;
+        border: 1px solid var(--glass-border);
+        color: var(--text-muted);
+        padding: 0.75rem;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        text-decoration: none;
+        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.25s;
+    }
+    .btn-outline:hover {
+        background: var(--glass);
+        border-color: var(--primary-light);
+        color: var(--primary-light);
+    }
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-card-wrap" style="animation: fadeUp .45s ease;">
+    <div class="auth-logo">
+        <h1><i class="fas fa-graduation-cap"></i> SmartLearn</h1>
+        <p>Your gateway to intelligent learning</p>
+    </div>
+
+    <!-- messages inside the card area -->
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}" style="margin-bottom:1rem;">
+                {% if message.tags == 'success' %}<i class="fas fa-check-circle"></i>
+                {% elif message.tags == 'error' %}<i class="fas fa-times-circle"></i>
+                {% else %}<i class="fas fa-exclamation-triangle"></i>{% endif %}
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="card">
+        <h2 style="font-size:1.45rem;font-weight:700;margin-bottom:.2rem;">Welcome back 👋</h2>
+        <p style="color:var(--text-muted);margin-bottom:1.75rem;font-size:.9rem;">Sign in to continue your journey.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="email" name="email" placeholder="you@example.com" required autofocus>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <div class="input-wrapper">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" name="password" placeholder="••••••••" required>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+        </form>
+
+        <div class="form-divider">New here? Create an account</div>
+        <div class="register-links">
+            <a href="{% url 'register_student' %}" class="btn-outline">
+                <i class="fas fa-user-graduate"></i> Student
+            </a>
+            <a href="{% url 'register_teacher' %}" class="btn-outline">
+                <i class="fas fa-chalkboard-teacher"></i> Teacher
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

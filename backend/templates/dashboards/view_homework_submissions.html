@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% block title %}Submissions — {{ homework.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+    .view-container { animation: fadeUp 0.5s ease; }
+    .glass-card {
+        background: var(--glass);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.5rem;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+    }
+    .submission-card {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--glass-border);
+        border-radius: 1.25rem;
+        padding: 1.75rem;
+        margin-bottom: 1.25rem;
+        transition: background 0.2s;
+    }
+    .submission-card:hover { background: rgba(255, 255, 255, 0.07); }
+
+    .form-control {
+        background: rgba(255, 255, 255, 0.06) !important;
+        border: 1px solid var(--glass-border) !important;
+        color: white !important;
+        border-radius: 0.6rem !important;
+        padding: 0.6rem 0.9rem !important;
+        width: 100%;
+    }
+    .form-control::placeholder { color: rgba(255,255,255,0.3); }
+    .form-control:focus {
+        background: rgba(255,255,255,0.09) !important;
+        box-shadow: 0 0 0 2px rgba(124,58,237,0.35) !important;
+        outline: none;
+    }
+    label { color: rgba(255,255,255,0.55); font-size: 0.8rem; margin-bottom: 4px; display: block; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+
+    .badge-pending { display: inline-block; background: rgba(245,158,11,0.15); color: #f59e0b; border: 1px solid rgba(245,158,11,0.4); border-radius: 2rem; padding: 0.25rem 0.75rem; font-size: 0.75rem; font-weight: 700; }
+    .badge-graded  { display: inline-block; background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid rgba(16,185,129,0.4); border-radius: 2rem; padding: 0.25rem 0.75rem; font-size: 0.75rem; font-weight: 700; }
+
+    .btn-file { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.55rem 1.1rem; background: rgba(124,58,237,0.2); border: 1px solid rgba(124,58,237,0.4); color: var(--primary-light); border-radius: 0.6rem; text-decoration: none; font-size: 0.85rem; font-weight: 600; transition: all 0.2s; }
+    .btn-file:hover { background: rgba(124,58,237,0.35); color: white; }
+
+    .btn-grade { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.55rem 1.4rem; background: var(--success); color: white; border: none; border-radius: 0.6rem; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+    .btn-grade:hover { opacity: 0.85; transform: translateY(-1px); }
+
+    .avatar { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary); flex-shrink: 0; }
+    .meta-label { color: rgba(255,255,255,0.4); font-size: 0.75rem; text-transform: uppercase; font-weight: 600; letter-spacing: 0.05em; margin-bottom: 2px; }
+    .meta-value { color: white; font-weight: 600; font-size: 0.9rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="view-container">
+    <!-- Header -->
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
+        <div>
+            <h1 style="font-size:2rem; font-weight:800; color:white; margin-bottom:0.25rem;">Submissions 📩</h1>
+            <p style="color:var(--text-muted); margin:0;">{{ homework.title }} &mdash; {{ homework.subject }}</p>
+        </div>
+        <a href="{% url 'teacher_homework' %}" style="padding:0.65rem 1.4rem; background:rgba(255,255,255,0.07); border:1px solid var(--glass-border); border-radius:0.75rem; color:rgba(255,255,255,0.7); text-decoration:none; font-weight:600; font-size:0.9rem;">
+            ← Back
+        </a>
+    </div>
+
+    <!-- Summary Row -->
+    <div class="glass-card" style="padding:1.25rem 1.75rem; margin-bottom:2rem;">
+        <div style="display:flex; gap:2.5rem; flex-wrap:wrap;">
+            <div>
+                <div class="meta-label">Total Submissions</div>
+                <div class="meta-value" style="font-size:1.5rem;">{{ submissions.count }}</div>
+            </div>
+            <div>
+                <div class="meta-label">Graded</div>
+                <div class="meta-value" style="font-size:1.5rem; color:#10b981;">{{ submissions|length }}</div>
+            </div>
+        </div>
+    </div>
+
+    {% if submissions %}
+        {% for sub in submissions %}
+        <div class="submission-card">
+            <!-- Top Row: Student info + date + file button -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:1rem;">
+                <!-- Student identity -->
+                <div style="display:flex; align-items:center; gap:1rem;">
+                    <img src="{{ sub.student.profile.url }}" class="avatar" alt="{{ sub.student.fullname }}">
+                    <div>
+                        <div style="color:white; font-weight:700; font-size:1rem;">{{ sub.student.fullname }}</div>
+                        <span class="{% if sub.status == 'Graded' %}badge-graded{% else %}badge-pending{% endif %}">{{ sub.status }}</span>
+                    </div>
+                </div>
+
+                <!-- Date + file -->
+                <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                    <div style="text-align:right;">
+                        <div class="meta-label">Submitted On</div>
+                        <div class="meta-value">{{ sub.submitted_at|date:"M d, Y" }} at {{ sub.submitted_at|date:"H:i" }}</div>
+                    </div>
+                    <a href="{{ sub.file.url }}" class="btn-file" target="_blank">
+                        <i class="fas fa-file-alt"></i> View File
+                    </a>
+                </div>
+            </div>
+
+            <!-- Grading Form -->
+            <form method="POST" action="{% url 'teacher_grade_homework' sub.id %}">
+                {% csrf_token %}
+                <div style="display:grid; grid-template-columns:140px 1fr auto; gap:0.75rem; align-items:flex-end;">
+                    <div>
+                        <label>Marks</label>
+                        <input type="number" name="marks" class="form-control" placeholder="e.g. 85" step="0.01" value="{{ sub.marks|default:'' }}" required>
+                    </div>
+                    <div>
+                        <label>Feedback (Optional)</label>
+                        <input type="text" name="feedback" class="form-control" placeholder="Add feedback for the student…" value="{{ sub.feedback|default:'' }}">
+                    </div>
+                    <button type="submit" class="btn-grade">
+                        <i class="fas fa-check"></i> Submit Grade
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="glass-card" style="text-align:center; padding:4rem 0;">
+            <i class="fas fa-inbox" style="font-size:3.5rem; color:rgba(255,255,255,0.08); display:block; margin-bottom:1.25rem;"></i>
+            <h3 style="color:white; font-weight:700; margin-bottom:0.5rem;">No submissions yet</h3>
+            <p style="color:rgba(255,255,255,0.4); margin:0;">Students haven't uploaded their work for this assignment.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
